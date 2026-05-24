@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Estrategias Oblicuas — QCR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<!-- PWA / iOS add to home screen -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estrategias">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+
+<!-- ============ ESTILOS — dark + violet/green, matching queimadacircuitrecords.com ============ -->
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --bg-elev:#111111;
+    --bg-elev-2:#161616;
+    --grid:rgba(168,85,247,0.035);
+    --text:#e8e8ea;
+    --text-2:#9a9aa3;
+    --text-3:#5a5a63;
+    --line:rgba(168,85,247,0.18);
+    --line-soft:rgba(232,232,234,0.08);
+    --violet:#a855f7;
+    --green:#39ff14;
+    --accent:var(--violet);
+    --accent-2:var(--green);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    background:var(--bg);color:var(--text);
+    font-family:"Inter","-apple-system",system-ui,sans-serif;
+    font-size:15px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  body{
+    min-height:100dvh;display:flex;flex-direction:column;
+    padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:50px 50px;background-attachment:fixed;
+  }
+
+  /* CABECERA */
+  header{padding:22px 0 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .brand{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-2)}
+  .nav{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-3);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .nav .sep{opacity:0.4}
+  .nav .here{color:var(--text)}
+
+  /* HERO */
+  .hero{padding:28px 0 16px}
+  .hero h1{font-family:"Inter",sans-serif;font-weight:700;font-size:34px;letter-spacing:-0.02em;line-height:1.02}
+  .hero .sub{margin-top:10px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3)}
+  .hero .sub b{color:var(--accent);font-weight:400}
+  @media (min-width:560px){.hero h1{font-size:48px}.hero{padding:40px 0 20px}}
+
+  /* TABS DE MODO */
+  .tabs{display:flex;gap:0;border:1px solid var(--line-soft);margin-bottom:16px}
+  .tab{
+    flex:1;padding:14px 10px;
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    background:transparent;color:var(--text-3);border:none;cursor:pointer;
+    transition:color .18s ease, background .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tab:not(:last-child){border-right:1px solid var(--line-soft)}
+  .tab:hover{color:var(--text-2)}
+  .tab.active{color:var(--accent);background:rgba(168,85,247,0.06)}
+
+  /* PRESET CHIPS (modo würfel) */
+  .preset-row{
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+    margin-bottom:14px;font-family:"JetBrains Mono",monospace;
+    font-size:10px;letter-spacing:0.1em;text-transform:uppercase;
+  }
+  .preset-row .label{color:var(--text-3);margin-right:4px}
+  .chip{
+    padding:7px 10px;border:1px solid var(--line-soft);background:transparent;
+    color:var(--text-3);cursor:pointer;text-transform:uppercase;letter-spacing:0.1em;
+    font-family:inherit;font-size:10px;
+    transition:color .18s ease, border-color .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .chip:hover{color:var(--text-2);border-color:var(--line)}
+  .chip.active{color:var(--accent);border-color:var(--accent)}
+  .chip.edit{color:var(--text-3);border-style:dashed}
+  .chip.edit:hover{color:var(--accent-2);border-color:var(--accent-2)}
+
+  /* CARTA SINGLE */
+  main{flex:1;display:flex;flex-direction:column;padding:4px 0}
+  .card{
+    background:var(--bg-elev);border:1px solid var(--line-soft);
+    padding:24px 20px;min-height:260px;
+    display:flex;flex-direction:column;gap:22px;position:relative;
+    transition:border-color .25s ease;
+  }
+  .card.live{border-color:var(--line)}
+  .card .num{
+    font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--text-3);display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding-bottom:12px;border-bottom:1px solid var(--line-soft);
+  }
+  .card .num .src{color:var(--accent)}
+  .card .body{
+    font-family:"Inter",sans-serif;font-weight:500;
+    font-size:21px;line-height:1.4;letter-spacing:-0.01em;color:var(--text);
+    flex:1;display:flex;align-items:center;padding:4px 0;
+  }
+  .card.empty .body{color:var(--text-3);font-weight:400}
+  .card .foot{
+    font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--text-3);
+    letter-spacing:0.14em;text-transform:uppercase;
+    padding-top:12px;border-top:1px solid var(--line-soft);
+    display:flex;justify-content:space-between;
+  }
+  @media (min-width:560px){
+    .card{min-height:320px;padding:36px 32px;gap:28px}
+    .card .body{font-size:25px;line-height:1.35}
+  }
+
+  /* WÜRFELSPIEL — grid de cartas */
+  .wurfel{display:flex;flex-direction:column;gap:10px}
+  @media (min-width:680px){
+    .wurfel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  }
+  .w-card{
+    background:var(--bg-elev);border:1px solid var(--line-soft);
+    padding:16px 16px 14px;min-height:170px;
+    display:flex;flex-direction:column;gap:12px;
+    transition:border-color .25s ease;
+  }
+  .w-card.live{border-color:var(--line)}
+  .w-card .w-head{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding-bottom:10px;border-bottom:1px solid var(--line-soft);
+  }
+  .w-card .dim{
+    font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.16em;
+    text-transform:uppercase;color:var(--accent);
+  }
+  .w-card .reroll{
+    background:transparent;border:1px solid var(--line-soft);color:var(--text-3);
+    width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:14px;line-height:1;padding:0;
+    font-family:inherit;transition:all .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .w-card .reroll:hover{color:var(--accent-2);border-color:var(--accent-2);transform:rotate(90deg)}
+  .w-card .w-body{
+    font-family:"Inter",sans-serif;font-weight:500;
+    font-size:16px;line-height:1.35;letter-spacing:-0.005em;color:var(--text);
+    flex:1;display:flex;align-items:center;
+  }
+  .w-card.empty .w-body{color:var(--text-3);font-weight:400;font-style:italic;font-size:14px}
+  .w-card .w-foot{
+    font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--text-3);
+    letter-spacing:0.12em;text-transform:uppercase;
+    display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .w-card .w-foot .tag{color:var(--text-2)}
+  .w-card.flip{animation:flip .25s ease-out}
+
+  /* BOTONES */
+  .controls{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  button{
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.16em;
+    background:transparent;color:var(--text-2);border:1px solid var(--line);
+    padding:14px;cursor:pointer;text-transform:uppercase;
+    transition:color .18s ease, border-color .18s ease, background .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button:hover{color:var(--accent-2);border-color:var(--accent-2)}
+  button:active{background:rgba(57,255,20,0.06)}
+  button.primary{
+    font-family:"Inter",sans-serif;font-weight:600;font-size:13px;letter-spacing:0.22em;
+    padding:18px;color:var(--text);border:1px solid var(--accent);background:rgba(168,85,247,0.04);
+  }
+  button.primary:hover{color:var(--accent-2);border-color:var(--accent-2);background:rgba(57,255,20,0.04)}
+  .row{display:flex;gap:10px}
+  .row button{flex:1;font-size:10px;padding:12px 8px;letter-spacing:0.14em}
+  button:disabled{opacity:0.3;cursor:not-allowed}
+  button:disabled:hover{color:var(--text-2);border-color:var(--line);background:transparent}
+
+  /* OVERLAYS */
+  .overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,0.7);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    display:none;align-items:center;justify-content:center;padding:18px;z-index:10;
+  }
+  .overlay.open{display:flex}
+  .sheet{
+    background:var(--bg-elev);border:1px solid var(--line);
+    width:100%;max-width:520px;max-height:85vh;overflow:auto;padding:26px 22px;
+  }
+  .sheet h2{
+    font-family:"JetBrains Mono",monospace;text-transform:uppercase;
+    letter-spacing:0.16em;font-size:11px;margin-bottom:18px;padding-bottom:14px;
+    border-bottom:1px solid var(--line-soft);color:var(--text-2);
+  }
+  .sheet textarea, .sheet input[type="text"]{
+    width:100%;font-family:"Inter",sans-serif;font-size:15px;line-height:1.5;
+    background:var(--bg);border:1px solid var(--line-soft);color:var(--text);
+    padding:12px;transition:border-color .18s ease;
+  }
+  .sheet textarea{min-height:110px;resize:vertical}
+  .sheet textarea:focus, .sheet input[type="text"]:focus{outline:none;border-color:var(--accent)}
+  .sheet .actions{display:flex;gap:10px;margin-top:18px}
+  .sheet .actions button{flex:1}
+
+  /* DIMS EDITOR */
+  .dims-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .dims-list .dim-row{display:flex;gap:8px;align-items:center}
+  .dims-list .dim-row input{flex:1}
+  .dims-list .dim-row .x{
+    flex:0 0 auto;width:32px;height:36px;padding:0;
+    border:1px solid var(--line-soft);background:transparent;color:var(--text-3);
+    font-family:inherit;cursor:pointer;font-size:12px;
+  }
+  .dims-list .dim-row .x:hover{color:var(--accent-2);border-color:var(--accent-2)}
+  .dims-add{
+    width:100%;padding:11px;border:1px dashed var(--line-soft);
+    background:transparent;color:var(--text-3);font-family:"JetBrains Mono",monospace;
+    font-size:10px;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;
+  }
+  .dims-add:hover{color:var(--accent-2);border-color:var(--accent-2)}
+  .dims-add:disabled{opacity:0.3;cursor:not-allowed}
+
+  /* LISTA mis cartas */
+  .list{margin-top:6px;display:flex;flex-direction:column;gap:8px}
+  .list .item{
+    border:1px solid var(--line-soft);padding:12px 14px;
+    display:flex;gap:14px;align-items:flex-start;background:var(--bg);
+    transition:border-color .18s ease;
+  }
+  .list .item:hover{border-color:var(--line)}
+  .list .item .idx{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--accent);letter-spacing:0.12em;padding-top:4px;min-width:28px}
+  .list .item .txt{flex:1;font-size:14px;line-height:1.45;color:var(--text)}
+  .list .item button{
+    flex:0 0 auto;font-size:9px;padding:6px 10px;
+    border:1px solid var(--line-soft);color:var(--text-3);
+  }
+  .list .item button:hover{color:var(--accent-2);border-color:var(--accent-2)}
+  .list .empty{font-family:"JetBrains Mono",monospace;color:var(--text-3);padding:20px 0;text-align:center;font-size:11px;letter-spacing:0.1em;text-transform:uppercase}
+
+  /* FOOTER */
+  footer{
+    padding:20px 0 14px;border-top:1px solid var(--line-soft);margin-top:22px;
+    font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--text-3);
+    letter-spacing:0.12em;text-transform:uppercase;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  footer a{
+    color:var(--text-3);text-decoration:none;border-bottom:1px solid var(--line-soft);
+    transition:color .18s ease, border-color .18s ease;
+  }
+  footer a:hover{color:var(--accent-2);border-color:var(--accent-2)}
+
+  /* Hidden helper */
+  .hidden{display:none !important}
+
+  /* Anim */
+  .card.flip{animation:flip .28s ease-out}
+  @keyframes flip{
+    0%{opacity:0;transform:translateY(4px)}
+    100%{opacity:1;transform:translateY(0)}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ CABECERA ============ -->
+<header>
+  <div class="brand">Queimada Circuit Records · LAB</div>
+  <div class="nav">
+    <span>QCR</span><span class="sep">◈</span>
+    <span>LAB</span><span class="sep">◈</span>
+    <span class="here">Estrategias Oblicuas</span>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <h1>Estrategias<br>Oblicuas</h1>
+  <div class="sub">Loopitis edition <b>·</b> <span id="poolMeta">— cartas</span></div>
+</section>
+
+<!-- ============ TABS DE MODO ============ -->
+<div class="tabs" role="tablist">
+  <button class="tab active" id="tabSingle">Single</button>
+  <button class="tab" id="tabWurfel">Würfelspiel</button>
+</div>
+
+<!-- ============ MAIN ============ -->
+<main>
+  <!-- MODO SINGLE -->
+  <div id="viewSingle">
+    <div class="card empty" id="card">
+      <div class="num">
+        <span id="cardNum">000 / 000</span>
+        <span class="src" id="cardSrc">— stand by —</span>
+      </div>
+      <div class="body" id="cardBody">Saca una carta cuando te atasques.</div>
+      <div class="foot">
+        <span id="cardTag">QCR · LAB</span>
+        <span>v2</span>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="primary" id="btnDraw">Sacar carta</button>
+      <button id="btnAnother" disabled>Otra</button>
+      <div class="row">
+        <button id="btnAdd">Añadir mía</button>
+        <button id="btnList">Mis cartas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODO WÜRFELSPIEL -->
+  <div id="viewWurfel" class="hidden">
+    <div class="preset-row">
+      <span class="label">Preset:</span>
+      <button class="chip" data-preset="hardcore">Hardcore</button>
+      <button class="chip" data-preset="ambient">Ambient</button>
+      <button class="chip" data-preset="idm">IDM</button>
+      <button class="chip" data-preset="estructural">Estructural</button>
+      <button class="chip" data-preset="custom">Custom</button>
+      <button class="chip edit" id="btnEditDims">Editar</button>
+    </div>
+    <div class="wurfel" id="wurfelGrid"></div>
+    <div class="controls">
+      <button class="primary" id="btnRoll">Tirar dados</button>
+      <div class="row">
+        <button id="btnAdd2">Añadir mía</button>
+        <button id="btnList2">Mis cartas</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ OVERLAY: AÑADIR ============ -->
+<div class="overlay" id="addOverlay">
+  <div class="sheet">
+    <h2>◈ Añadir carta</h2>
+    <textarea id="addInput" placeholder="Escribe una estrategia. Verbo en imperativo o pregunta corta."></textarea>
+    <div class="actions">
+      <button id="addCancel">Cancelar</button>
+      <button id="addSave">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ OVERLAY: MIS CARTAS ============ -->
+<div class="overlay" id="listOverlay">
+  <div class="sheet">
+    <h2>◈ Mis cartas</h2>
+    <div class="list" id="listBox"></div>
+    <div class="actions">
+      <button id="listClose">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ OVERLAY: EDITAR DIMENSIONES ============ -->
+<div class="overlay" id="dimsOverlay">
+  <div class="sheet">
+    <h2>◈ Editar dimensiones (preset Custom)</h2>
+    <div class="dims-list" id="dimsList"></div>
+    <button class="dims-add" id="dimsAdd">+ Añadir dimensión</button>
+    <div class="actions">
+      <button id="dimsCancel">Cancelar</button>
+      <button id="dimsSave">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>bu-chip · qcr</span>
+  <span><a href="https://queimadacircuitrecords.com" target="_blank" rel="noopener">queimadacircuitrecords.com</a></span>
+</footer>
+
+<!-- ============ LÓGICA ============ -->
+<script>
+(() => {
+  'use strict';
+
+  const BUILTIN = [
+    "Deja de pensar en los drums como KICK/SNARE/HAT. Son cuerpos, golpes, ruido tonal.",
+    "Más semicorcheas. Llena los huecos del grid.",
+    "La relación entre lo percusivo y el ruido rítmico puede ser melódica. Trátala así.",
+    "Conviértelo en melodía.",
+    "Conviértelo en percusión.",
+    "Conviértelo en un pad. Que respire largo.",
+    "Piensa en alguien tocando bongos en la calle. Hazlo así.",
+    "Elige un tempo nuevo al azar. Súbele o bájale 20 BPM.",
+    "¿Qué haría Acardipane? ¿Qué haría Ophidian? ¿Qué haría Stefanie Egedy?",
+    "Haz un cliché. El más obvio del género.",
+    "Mete algo desafinado. Que choque.",
+    "Sé temerario. Rómpelo a propósito.",
+    "Menos lógica. Decide por instinto el siguiente paso.",
+    "Anota tu proceso estándar de principio a fin. Ahora hazlo al revés.",
+    "Si descartas una idea, para y pregúntate por qué. ¿Es por error avoidance?",
+    "Salta el primer impulso y usa el segundo.",
+    "Haz algo que NO sea 4:4 ahora mismo. Un compás de 7. O 5. O ninguno.",
+    "¿Cómo puedes hacer que esto se desmorone?",
+    "Toca la parte al revés — la parte, no el audio invertido.",
+    "Imagina a tu madre sentada al lado.",
+    "Imagina a tu padre sentado al lado.",
+    "Intercambia los patrones MIDI entre elementos. El del bombo al hat, el del hat al bombo.",
+    "Mantén todo, cambia el orden.",
+    "Mantén todo, cambia el timing.",
+    "Solo una nota a la vez.",
+    "Toca solo una de cada dos notas.",
+    "Piensa en algo que parezca mala idea. Úsalo.",
+    "Tócalo como lo tocaría un niño.",
+    "Tócalo con los nudillos.",
+    "Tócalo con los codos.",
+    "¿Qué harías si supieras que todo el mundo lo va a escuchar?",
+    "¿Qué harías si supieras que nadie lo va a escuchar nunca?",
+    "No estás casado con esa octava. Súbela. Bájala.",
+    "Haz que tu melodía sea el bajo.",
+    "Haz un track sin drums.",
+    "Haz un track solo con drums.",
+    "Limita las opciones. Apaga la mitad del setup.",
+    "Quita la parte que te está dando problemas. Córtala y ya.",
+    "¿Qué haría tu productor menos favorito?",
+    "Abandona los instrumentos normales.",
+    "¡Más de todo!",
+    "Menos nada.",
+    "Divide la parte y tócala con dos instrumentos distintos.",
+    "Cambia de estado. Sobrio si estás colocado, colocado si estás sobrio.",
+    "Procesa algo acústico. Graba algo del entorno y mételo.",
+    "Empieza por otra cosa. NO por el kick.",
+    "Para. Gira un knob distinto.",
+    "Reverb o delay, pero solo por un rato.",
+    "Toca menos, más rápido.",
+    "Toca más, más suave.",
+    "Coge tu trozo favorito y hazlo irreconocible. Granular, slowdown, reverse, lo que sea.",
+    "Aumenta complejidad, baja densidad.",
+    "Aumenta densidad, baja complejidad.",
+    "Intenta escribir la parte con la voz primero.",
+    "Usa el entorno. Graba algo de la habitación.",
+    "Deja a las máquinas tocando. Vete a hacer un café.",
+    "Sampléalo. Ponlo al revés.",
+    "¿De verdad necesitas modulación?",
+    "Simplifica la cadena de efectos.",
+    "¿Ruido o silencio?",
+    "Súbelo a doce y déjalo ahí.",
+    "Mete una salida en una entrada. Feedback.",
+    "Usa pistas con tempos diferentes.",
+    "Alcanza el knob más lejano.",
+    "Retrasa lo inevitable.",
+    "Hazlo solo una vez. Nada de repetir.",
+    "¿Recuerdas esa fuente de sonido que te flipa pero nunca usas? Úsala ahora.",
+    "No uses la misma cadena de señales de siempre.",
+    "Desconéctalo todo. Reconecta con intención específica para este proyecto.",
+    "Quédate con la primera cosa que pruebes. No la cambies.",
+    "Desconecta.",
+    "Copia, altera, repite.",
+    "Tu madre.",
+    "Invierte lo alto y lo bajo.",
+    "¿Qué insecto — yendo a dónde?",
+    "Toca más cerca. Ahora más lejos.",
+    "Graba en silencio. Añade armonía después.",
+    "Vuelve al principio.",
+    "Empieza por el final.",
+    "Elige un número. Úsalo.",
+    "Cambia las manos.",
+    "Mente vacía.",
+    "Avanza sin miedo.",
+    "Cambia el approach al secuenciado. Si haces patterns, prueba arrangement view. Si haces arrangement, prueba patterns.",
+    "Cambia la fuente de reloj. Patterns en vez de click track.",
+    "Ve a territorio desconocido. Haz algo que no has hecho nunca.",
+    "Usa un elemento para algo que no es su función \"real\". Envelope, delay o filtro como fuente de sonido.",
+    "Empieza con ruido. Sustrae.",
+    "Añade capas.",
+    "Esculpe el feedback.",
+    "Córtalo y reorganízalo.",
+    "Construye y derriba — gradualmente.",
+    "Conéctalo todo en silencio antes de encender. Ajusta después.",
+    "Añade el elemento de azar.",
+    "Constriñe el caos.",
+    "Halftime.",
+    "Revela la estructura oculta.",
+    "El \"uno\" está donde tú crees que está.",
+    "Sácalo afuera.",
+    "Overdub de memoria. Sin escuchar lo que hay.",
+    "Déjalo pasar.",
+    "Nostalgia como arma.",
+    "Haz algo fuera de sync.",
+    "Emula un estilo que no soportas.",
+    "Sustain a todo.",
+    "Sustitúyelo por una sinusoidal.",
+    "Reconecta todo.",
+    "Para de escribir música. Empieza a dibujar la estructura.",
+    "Invierte.",
+    "Vende todo. Compra cosas nuevas.",
+    "Para el tiempo. Reanuda.",
+    "Tócalo tan mal que esté bien.",
+    "Más digital.",
+    "Cierra los ojos.",
+    "Síntesis imitativa intencional. Copia un sonido conocido a propósito.",
+    "¿Qué haría Hellfish? ¿Qué haría Manu Le Malin?",
+    "Elige dos cacharros raros como pareja. Apaga todo lo demás.",
+    "Solo cables cortos. Limitación física.",
+    "Haz el sonido con la voz.",
+    "Apaga los efectos.",
+    "Haz el sonido más pequeño.",
+    "Apaga el ordenador.",
+    "Reapropia tu equipo. Que el sampler haga de delay.",
+    "El estudio es el instrumento.",
+    "Limpia el filtro.",
+    "Programa un sonido de verdad. No uses presets.",
+    "Empieza a grabar. Pon una película muda. Compón su banda sonora en tiempo real.",
+    "Piensa pequeño.",
+    "Piensa grande.",
+    "Quita una banda de frecuencia entera.",
+    "Termina ya.",
+    "Corta a ciegas.",
+    "Oponte.",
+    "Enjáulalo.",
+    "Suéltalo.",
+    "Llamó Björk. El mix está muy soso.",
+    "Demasiado serio. Hazlo reír.",
+    "Piensa una nota. No la toques.",
+    "Quita un beat. Compás de 7 o 15.",
+    "Tocas tantas notas...",
+    "Comprime el tiempo.",
+    "Toca cuando esté mal.",
+    "Desnúdalo. ¿Invisible o desnudo?",
+    "Toca la parte de drums en un teclado. Y la del teclado en los drums.",
+    "Imagina cómo suena el mundo para tu gato (oye de 45Hz a 60kHz).",
+    "Aprende el alfabeto en otro idioma.",
+    "Compón el tema principal de la película sobre tu vida.",
+    "Vete al zoo. O al monte.",
+    "Cierra los ojos y da dos vueltas por casa.",
+    "Haz dos cosas. Muestra la mitad de una, la mitad de la otra.",
+    "Imagina que el iPad no te está programando a ti.",
+    "Esboza el proyecto en otro material. Papel. Voz. Dibujo.",
+    "Mutea, no calcules.",
+    "Modula los cambios.",
+    "Comprueba tu pulso. ¿Está acelerado?",
+    "Sé cuadrado, mola.",
+    "Cierra los ojos, abre la mente.",
+    "Da un paso atrás y avanza.",
+    "Mueve la silla. Péinate.",
+    "Métete los dedos en las orejas.",
+    "Haz que la voz más fuerte sea un susurro.",
+    "La inspiración viene en muchas formas.",
+    "Juega con el tiempo.",
+    "Elige tu elemento menos favorito. Quita todo lo demás.",
+    "Elige un elemento. Invierte su secuencia.",
+    "Enciende la tele.",
+    "Apaga la tele.",
+    "Invierte los acordes.",
+    "Deja caer algo. Imita el sonido. No lo uses para percusión. O sí.",
+    "Llega tan lejos como puedas con el monitor apagado. O con el ordenador apagado del todo.",
+    "Haz una lista de tus 5 presets favoritos. Bórralos.",
+    "Nada de silencio en la sesión salvo como táctica deliberada.",
+    "Comprométete con tus errores. No undo. No restaurar versiones. Avanza desde donde estás.",
+    "Nada de automation. Mezcla todo en tiempo real.",
+    "Bounce todo a audio. Borra las pistas fuente antes de cada overdub.",
+    "No overdubs. Todo en tiempo real. Si el resultado no satisface, es limitación del sistema.",
+    // ---- Loopitis ----
+    "El loop no es el track. El track son las decisiones de entrada y salida.",
+    "Si llevas 10 min con el mismo loop, mueve cualquier elemento 8 compases adelante en el tiempo.",
+    "Mete un placeholder cutre (crash, sweep, reverse cymbal) y sigue.",
+    "Si te aburre, no significa que esté mal. Significa que ya toca cambiar algo.",
+    "Resamplea el loop con tres FX en HOLD. Usa el resultado como pad nuevo.",
+    "Saca el sonido del iPad/cacharro. Mételo en Ableton. Trabaja en arrangement view.",
+    "Copia la estructura del último track que escuchaste hoy. No los sonidos. Solo cuándo entra y sale cada cosa.",
+    "Pulsa grabar antes de empezar. Aunque no salga nada. Existe ya.",
+    "Despliega el loop sobre 7 minutos en pistas separadas. Mutea regiones al azar. Que aparezca la forma.",
+    "¿Dónde está el valle de este track? Si no hay valle, no hay pico.",
+    "Cambia de sequence aunque suene mal. Corriges después, no antes.",
+    "Error correction, no error avoidance. Sonará feo un rato. Es parte.",
+    "¿Qué haría tu yo de hace 5 años con GarageBand?",
+    "Variaciones del mismo pattern en distintas scenes. No 4 patterns compitiendo.",
+  ];
+
+  // ---- Storage ----
+  const K_USER = "qcr.oblique.userCards.v1";
+  const K_MODE = "qcr.oblique.mode.v1";
+  const K_PRESET = "qcr.oblique.preset.v1";
+  const K_CUSTOM = "qcr.oblique.customDims.v1";
+
+  const lsGet = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch(e){ return def; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+
+  let userCards = lsGet(K_USER, []);
+  let customDims = lsGet(K_CUSTOM, ["Capa baja","Capa media","Capa alta","Espacio"]);
+
+  // ---- Presets de dimensiones ----
+  const PRESETS = {
+    hardcore: ["Bombo","Bajo","Hats / Percs","FX"],
+    ambient: ["Drone","Capa media","Capa alta","Espacio"],
+    idm: ["Drums","Bajo","Lead","Arrangement"],
+    estructural: ["Quita","Añade","Mueve en el tiempo","Transforma"],
+    custom: customDims,
+  };
+
+  // ---- Estado ----
+  const state = {
+    mode: lsGet(K_MODE, "single"),
+    preset: lsGet(K_PRESET, "hardcore"),
+    lastSingle: null,
+    wurfelDraw: [],   // array de {dim, id}
+  };
+
+  // ---- Pool con pesos: built-in x1, user x2 ----
+  const buildPool = () => {
+    const pool = [];
+    BUILTIN.forEach((_, i) => pool.push("b:"+i));
+    userCards.forEach((_, i) => { pool.push("u:"+i); pool.push("u:"+i); });
+    return pool;
+  };
+  const getCard = (id) => {
+    const [kind, idxStr] = id.split(":");
+    const idx = parseInt(idxStr,10);
+    if(kind === "b") return { text: BUILTIN[idx], src: "built-in", tag: "QCR · LAB", num: idx+1, total: BUILTIN.length };
+    return { text: userCards[idx], src: "tuya", tag: "QCR · TUYA", num: idx+1, total: userCards.length };
+  };
+
+  const pickRandom = (avoid = new Set()) => {
+    const pool = buildPool().filter(id => !avoid.has(id));
+    if(!pool.length) return null;
+    return pool[Math.floor(Math.random()*pool.length)];
+  };
+
+  // ---- DOM helpers ----
+  const $ = id => document.getElementById(id);
+
+  // SINGLE
+  const $card = $("card"), $num = $("cardNum"), $src = $("cardSrc"),
+        $body = $("cardBody"), $tag = $("cardTag"),
+        $btnDraw = $("btnDraw"), $btnAnother = $("btnAnother"),
+        $poolMeta = $("poolMeta");
+
+  // WURFEL
+  const $wurfelGrid = $("wurfelGrid"), $btnRoll = $("btnRoll");
+
+  // TABS
+  const $tabSingle = $("tabSingle"), $tabWurfel = $("tabWurfel"),
+        $viewSingle = $("viewSingle"), $viewWurfel = $("viewWurfel");
+
+  // OVERLAYS
+  const $addOverlay = $("addOverlay"), $addInput = $("addInput"),
+        $addCancel = $("addCancel"), $addSave = $("addSave"),
+        $listOverlay = $("listOverlay"), $listBox = $("listBox"),
+        $listClose = $("listClose"),
+        $dimsOverlay = $("dimsOverlay"), $dimsList = $("dimsList"),
+        $dimsAdd = $("dimsAdd"), $dimsCancel = $("dimsCancel"), $dimsSave = $("dimsSave"),
+        $btnEditDims = $("btnEditDims");
+
+  const refreshMeta = () => {
+    const total = BUILTIN.length + userCards.length;
+    $poolMeta.textContent = total + " cartas · " + userCards.length + " tuyas";
+  };
+
+  // ---- SINGLE: draw ----
+  const drawSingle = () => {
+    const avoid = state.lastSingle ? new Set([state.lastSingle]) : new Set();
+    const id = pickRandom(avoid);
+    if(!id) return;
+    state.lastSingle = id;
+    const c = getCard(id);
+    $card.classList.remove("empty","flip");
+    $card.classList.add("live");
+    void $card.offsetWidth;
+    $card.classList.add("flip");
+    $num.textContent = String(c.num).padStart(3,"0") + " / " + String(c.total).padStart(3,"0");
+    $src.textContent = "— " + c.src + " —";
+    $body.textContent = c.text;
+    $tag.textContent = c.tag;
+    $btnAnother.disabled = false;
+  };
+
+  // ---- WÜRFELSPIEL ----
+  const currentDims = () => state.preset === "custom" ? customDims : PRESETS[state.preset];
+
+  const rollWurfel = () => {
+    const dims = currentDims();
+    const used = new Set();
+    state.wurfelDraw = dims.map(dim => {
+      const id = pickRandom(used);
+      if(id) used.add(id);
+      return { dim, id };
+    });
+    renderWurfel(true);
+  };
+
+  const rerollDim = (idx) => {
+    const dims = currentDims();
+    if(!state.wurfelDraw[idx]) return;
+    const used = new Set(state.wurfelDraw.filter((_,i)=>i!==idx).map(c=>c.id).filter(Boolean));
+    // tampoco repetir la propia carta actual de ese slot
+    if(state.wurfelDraw[idx].id) used.add(state.wurfelDraw[idx].id);
+    const id = pickRandom(used);
+    if(!id) return;
+    state.wurfelDraw[idx] = { dim: dims[idx], id };
+    renderWurfelSlot(idx, true);
+  };
+
+  const renderWurfel = (animate = false) => {
+    const dims = currentDims();
+    // Si no hay tirada o cambió el número de dimensiones, vacía
+    if(!state.wurfelDraw.length || state.wurfelDraw.length !== dims.length){
+      state.wurfelDraw = dims.map(dim => ({ dim, id: null }));
+    } else {
+      // sincroniza nombres de dimensión por si cambiaron
+      state.wurfelDraw = state.wurfelDraw.map((slot, i) => ({ ...slot, dim: dims[i] }));
+    }
+    $wurfelGrid.innerHTML = "";
+    state.wurfelDraw.forEach((slot, i) => {
+      $wurfelGrid.appendChild(buildWCard(slot, i, animate));
+    });
+  };
+
+  const renderWurfelSlot = (idx, animate = false) => {
+    const node = $wurfelGrid.children[idx];
+    if(!node) { renderWurfel(animate); return; }
+    const newNode = buildWCard(state.wurfelDraw[idx], idx, animate);
+    node.replaceWith(newNode);
+  };
+
+  const buildWCard = (slot, idx, animate) => {
+    const el = document.createElement("div");
+    el.className = "w-card";
+    if(!slot.id) el.classList.add("empty");
+    if(slot.id) el.classList.add("live");
+    if(animate && slot.id) el.classList.add("flip");
+
+    const head = document.createElement("div");
+    head.className = "w-head";
+    const dim = document.createElement("div");
+    dim.className = "dim";
+    dim.textContent = slot.dim;
+    const reroll = document.createElement("button");
+    reroll.className = "reroll";
+    reroll.textContent = "↻";
+    reroll.title = "Re-tirar este slot";
+    reroll.setAttribute("aria-label","Re-tirar " + slot.dim);
+    reroll.addEventListener("click", (e) => { e.stopPropagation(); rerollDim(idx); });
+    head.appendChild(dim);
+    head.appendChild(reroll);
+
+    const body = document.createElement("div");
+    body.className = "w-body";
+    body.textContent = slot.id ? getCard(slot.id).text : "— pulsa tirar dados —";
+
+    const foot = document.createElement("div");
+    foot.className = "w-foot";
+    const fnum = document.createElement("span");
+    const ftag = document.createElement("span");
+    ftag.className = "tag";
+    if(slot.id){
+      const c = getCard(slot.id);
+      fnum.textContent = String(c.num).padStart(3,"0");
+      ftag.textContent = c.tag;
+    } else {
+      fnum.textContent = "—";
+      ftag.textContent = "QCR";
+    }
+    foot.appendChild(fnum); foot.appendChild(ftag);
+
+    el.appendChild(head); el.appendChild(body); el.appendChild(foot);
+    return el;
+  };
+
+  // ---- MODE switching ----
+  const switchMode = (m) => {
+    state.mode = m;
+    lsSet(K_MODE, m);
+    $tabSingle.classList.toggle("active", m === "single");
+    $tabWurfel.classList.toggle("active", m === "wurfel");
+    $viewSingle.classList.toggle("hidden", m !== "single");
+    $viewWurfel.classList.toggle("hidden", m !== "wurfel");
+    if(m === "wurfel") renderWurfel(false);
+  };
+
+  // ---- PRESET switching ----
+  const refreshPresetChips = () => {
+    document.querySelectorAll(".chip[data-preset]").forEach(c => {
+      c.classList.toggle("active", c.dataset.preset === state.preset);
+    });
+  };
+  const switchPreset = (key) => {
+    state.preset = key;
+    lsSet(K_PRESET, key);
+    refreshPresetChips();
+    // refrescar nombres de dim del preset custom si toca
+    PRESETS.custom = customDims;
+    state.wurfelDraw = [];   // limpia para que se rerenderice con la nueva forma
+    renderWurfel(false);
+  };
+
+  // ---- LISTA mis cartas ----
+  const renderList = () => {
+    $listBox.innerHTML = "";
+    if(!userCards.length){
+      const e = document.createElement("div");
+      e.className = "empty"; e.textContent = "— aún no has añadido ninguna —";
+      $listBox.appendChild(e); return;
+    }
+    userCards.forEach((txt, i) => {
+      const item = document.createElement("div"); item.className = "item";
+      const idx = document.createElement("div"); idx.className = "idx";
+      idx.textContent = String(i+1).padStart(3,"0");
+      const t = document.createElement("div"); t.className = "txt"; t.textContent = txt;
+      const del = document.createElement("button"); del.textContent = "Borrar";
+      del.addEventListener("click", () => {
+        if(confirm("¿Borrar esta carta?")){
+          userCards.splice(i,1); lsSet(K_USER, userCards);
+          // liberar referencias
+          if(state.lastSingle === "u:"+i) state.lastSingle = null;
+          state.wurfelDraw = state.wurfelDraw.map(s => s.id === "u:"+i ? {...s, id: null} : s);
+          renderList(); refreshMeta();
+          if(state.mode === "wurfel") renderWurfel(false);
+        }
+      });
+      item.appendChild(idx); item.appendChild(t); item.appendChild(del);
+      $listBox.appendChild(item);
+    });
+  };
+
+  // ---- DIMS editor ----
+  let dimsDraft = [];
+  const renderDimsEditor = () => {
+    $dimsList.innerHTML = "";
+    dimsDraft.forEach((name, i) => {
+      const row = document.createElement("div"); row.className = "dim-row";
+      const input = document.createElement("input");
+      input.type = "text"; input.value = name; input.maxLength = 30;
+      input.addEventListener("input", () => { dimsDraft[i] = input.value; });
+      const x = document.createElement("button");
+      x.className = "x"; x.textContent = "×";
+      x.title = "Eliminar";
+      x.disabled = dimsDraft.length <= 2;
+      if(x.disabled) x.style.opacity = "0.3";
+      x.addEventListener("click", () => {
+        if(dimsDraft.length <= 2) return;
+        dimsDraft.splice(i,1); renderDimsEditor();
+      });
+      row.appendChild(input); row.appendChild(x);
+      $dimsList.appendChild(row);
+    });
+    $dimsAdd.disabled = dimsDraft.length >= 6;
+  };
+
+  $btnEditDims.addEventListener("click", () => {
+    dimsDraft = [...customDims];
+    renderDimsEditor();
+    $dimsOverlay.classList.add("open");
+  });
+  $dimsAdd.addEventListener("click", () => {
+    if(dimsDraft.length >= 6) return;
+    dimsDraft.push("Nueva");
+    renderDimsEditor();
+  });
+  $dimsCancel.addEventListener("click", () => $dimsOverlay.classList.remove("open"));
+  $dimsSave.addEventListener("click", () => {
+    customDims = dimsDraft.map(s => s.trim()).filter(Boolean);
+    if(customDims.length < 2) customDims = ["Capa A","Capa B"];
+    lsSet(K_CUSTOM, customDims);
+    PRESETS.custom = customDims;
+    $dimsOverlay.classList.remove("open");
+    // si estamos en custom, repintar
+    if(state.preset === "custom"){
+      state.wurfelDraw = [];
+      renderWurfel(false);
+    } else {
+      // cambiar a custom automáticamente para ver lo que acaba de editar
+      switchPreset("custom");
+    }
+  });
+
+  // ---- EVENTOS ----
+  $tabSingle.addEventListener("click", () => switchMode("single"));
+  $tabWurfel.addEventListener("click", () => switchMode("wurfel"));
+
+  document.querySelectorAll(".chip[data-preset]").forEach(c => {
+    c.addEventListener("click", () => switchPreset(c.dataset.preset));
+  });
+
+  $btnDraw.addEventListener("click", drawSingle);
+  $btnAnother.addEventListener("click", drawSingle);
+  $btnRoll.addEventListener("click", rollWurfel);
+
+  // Añadir / lista (compartido entre vistas — botones 1 y 2)
+  const openAdd = () => {
+    $addInput.value = "";
+    $addOverlay.classList.add("open");
+    setTimeout(() => $addInput.focus(), 60);
+  };
+  const openList = () => {
+    renderList();
+    $listOverlay.classList.add("open");
+  };
+  $("btnAdd").addEventListener("click", openAdd);
+  $("btnList").addEventListener("click", openList);
+  $("btnAdd2").addEventListener("click", openAdd);
+  $("btnList2").addEventListener("click", openList);
+
+  $addCancel.addEventListener("click", () => $addOverlay.classList.remove("open"));
+  $addSave.addEventListener("click", () => {
+    const v = $addInput.value.trim();
+    if(!v){ $addOverlay.classList.remove("open"); return; }
+    userCards.push(v); lsSet(K_USER, userCards); refreshMeta();
+    $addOverlay.classList.remove("open");
+  });
+  $addInput.addEventListener("keydown", e => {
+    if(e.key === "Enter" && (e.metaKey || e.ctrlKey)) $addSave.click();
+  });
+  $listClose.addEventListener("click", () => $listOverlay.classList.remove("open"));
+
+  // Tap fuera de la sheet cierra overlay
+  [$addOverlay, $listOverlay, $dimsOverlay].forEach(ov => {
+    ov.addEventListener("click", e => { if(e.target === ov) ov.classList.remove("open"); });
+  });
+
+  // Atajo: barra espaciadora saca carta / tira dados
+  document.addEventListener("keydown", e => {
+    if(e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+    if($addOverlay.classList.contains("open") || $listOverlay.classList.contains("open") || $dimsOverlay.classList.contains("open")) return;
+    if(e.code === "Space"){
+      e.preventDefault();
+      if(state.mode === "single") drawSingle(); else rollWurfel();
+    }
+  });
+
+  // ---- INIT ----
+  refreshMeta();
+  switchMode(state.mode);
+  refreshPresetChips();
+})();
+</script>
+
+<!-- Registro del Service Worker para funcionar offline -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        // si falla (file://, sin https, etc.), la app sigue funcionando online
+      });
+    });
+  }
+</script>
+</body>
+</html>

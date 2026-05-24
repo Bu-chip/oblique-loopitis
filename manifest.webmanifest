@@ -1,0 +1,16 @@
+{
+  "name": "Estrategias Oblicuas — QCR",
+  "short_name": "Estrategias",
+  "description": "Deck de estrategias oblicuas personalizado para sesiones de producción. QCR · LAB.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "lang": "es",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
